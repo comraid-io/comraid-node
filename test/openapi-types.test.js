@@ -27,6 +27,8 @@ const REQUIRED_SCHEMA_NAMES = [
 	"SegmentDetail",
 	"TargetingSpec",
 	"PushAction",
+	"PushCountdown",
+	"PushPinned",
 	"MessageAccepted",
 	"CampaignAccepted",
 	"CampaignDetail",
