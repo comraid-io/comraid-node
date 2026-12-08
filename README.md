@@ -47,6 +47,17 @@ await comraid.push.send({
   },
 });
 
+// Countdown and Pinned Notifications — see "Countdown and Pinned" below
+await comraid.push.send({
+  to: { external_user_ids: ["user_a"] },
+  content: {
+    title: "Sale ends soon",
+    body: "Last hour",
+    countdown: { ends_at: new Date(Date.now() + 60 * 60 * 1000).toISOString() },
+    pinned: {},
+  },
+});
+
 // Broadcast — Segment, ad-hoc rules, or everyone
 await comraid.push.broadcast({
   targeting: { everyone: true },
@@ -225,7 +236,7 @@ Helpers set `channel: push` and nest caller Content under `content.push`. Full H
 | Param | Type | Required | Description |
 |-------|------|----------|-------------|
 | `input.to` | `PushSendTo` | yes | `external_user_ids` (named Contacts). `endpoint_ids` is rejected. |
-| `input.content` | `PushContent` | yes | Push title/body and optional rich fields. |
+| `input.content` | `PushContent` | yes | Push title/body and optional rich fields, including [`countdown` / `pinned`](#countdown-and-pinned). |
 | `input.category` | `string` | no | Notification category. |
 | `input.type` | `string` | no | Message type label. |
 | `input.name` | `string` | no | Dashboard / reporting name. |
@@ -239,6 +250,26 @@ Helpers set `channel: push` and nest caller Content under `content.push`. Full H
 | `input.signal` | `AbortSignal` | no | Cancellation. |
 
 **Returns:** `Promise<MessageAccepted>` (`message_id`, `status`, …).
+
+#### Countdown and Pinned
+
+Optional `PushContent` fields for one-shot Notifications. They work with Single send, Broadcast, Multi-send (per recipient), Drafts, and Data-only Notifications. The SDK passes them through; the server validates them.
+
+| Field | Shape | Android | iOS |
+|-------|-------|---------|-----|
+| `content.countdown` | `{ ends_at: string }` | Live countdown to `ends_at`; the Notification is removed at zero. | Ordinary notification. |
+| `content.pinned` | `{ until?: string }` | Best effort: asks that it not be dismissed. Android 14+ still lets users swipe it away in most cases. It is not re-posted. | Ignored. |
+
+- Times are RFC3339, after send time (`send_at` when scheduled, else now) and at most 24 hours after it.
+- `pinned: {}` pins for 8 hours after send time.
+- A tap (body or action button), the time limit, or the app removes a Pinned Notification.
+- You can combine them; the countdown end then replaces the pinned limit.
+- With `send_at_local`, `countdown` and `pinned.until` are rejected; `pinned: {}` is allowed.
+- With a countdown, the effective `ttl` is the smaller of `ttl` (or its default) and the time from send to `ends_at`. `ttl: 0` stays `0`.
+- Sending a Draft whose times are no longer valid fails with a validation error.
+- For Data-only Notifications, they take effect when the app calls `presentNotification`.
+- Not for In-app messages. A Notification cannot be updated after it is sent.
+- Older mobile SDKs show an ordinary notification.
 
 #### `comraid.push.broadcast(input)` → OpenAPI `createMessage` (Broadcast)
 

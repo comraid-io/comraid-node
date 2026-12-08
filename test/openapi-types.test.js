@@ -155,3 +155,14 @@ test("segments.archive and restore are typed as SegmentSummary; push.previewAudi
 	assert.match(dts, /interface TargetingPreviewRequest/);
 	assert.match(dts, /interface TargetingPreviewResponse/);
 });
+
+test("PushContent documents countdown and pinned", () => {
+	const dts = fs.readFileSync(path.join(root, "src/index.d.ts"), "utf8");
+	const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+	assert.match(dts, /countdown\?:\s*PushCountdown/);
+	assert.match(dts, /pinned\?:\s*PushPinned/);
+	assert.match(dts, /\bends_at:\s*string/);
+	assert.match(dts, /\buntil\?:\s*string/);
+	assert.match(readme, /countdown/);
+	assert.match(readme, /pinned/);
+});

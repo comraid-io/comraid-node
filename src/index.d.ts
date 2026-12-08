@@ -54,6 +54,25 @@ export interface PushAction {
 }
 
 /**
+ * Countdown Notification: Android shows a live countdown to `ends_at` and removes
+ * the Notification at zero. iOS shows an ordinary notification.
+ */
+export interface PushCountdown {
+  /** RFC3339. After send time (`send_at`, else now), at most 24h after it. */
+  ends_at: string;
+}
+
+/**
+ * Pinned Notification: asks Android to keep the Notification from being dismissed.
+ * Best effort (Android 14+ lets users swipe it away in most cases); iOS ignores it.
+ * `{}` means 8h after send time. With `countdown`, `countdown.ends_at` replaces this limit.
+ */
+export interface PushPinned {
+  /** RFC3339. After send time, at most 24h after it. Rejected with `send_at_local`. */
+  until?: string;
+}
+
+/**
  * Push Content fields the push Channel supports (OpenAPI `content.push`).
  * Callers pass these flat; the SDK nests them under `content.push`.
  * Rich fields map 1:1; `deep_link` is delivered to devices as `cr_deep_link`.
@@ -79,6 +98,13 @@ export interface PushContent {
   thread_id?: string | null;
   platforms?: Array<"android" | "ios">;
   actions?: PushAction[];
+  /**
+   * Countdown Notification (Android only). Rejected with `send_at_local`.
+   * Effective `ttl` is capped at the time from send to `ends_at`.
+   */
+  countdown?: PushCountdown;
+  /** Pinned Notification (Android only, best effort). */
+  pinned?: PushPinned;
 }
 
 /** OpenAPI `SegmentRules`. */

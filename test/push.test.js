@@ -399,3 +399,35 @@ test("push.listDeliveries requires a message id", () => {
 	assert.equal(calls.length, 0);
 });
 
+
+test("push content countdown and pinned pass through every send and Draft path", async () => {
+	const { client, calls } = clientWithCapture();
+	const content = {
+		title: "Sale",
+		body: "Ends soon",
+		countdown: { ends_at: "2026-12-04T12:00:00Z" },
+		pinned: {},
+	};
+	const to = { external_user_ids: ["user_a"] };
+	const targeting = { everyone: true };
+
+	await client.push.send({ to, content });
+	await client.push.broadcast({ targeting, content });
+	await client.push.multiSend({ recipients: [{ external_user_id: "user_a", content }] });
+	await client.push.drafts.create({ targeting, content });
+	await client.push.drafts.update("msg_1", { updated_at: "2026-12-04T10:00:00Z", content });
+
+	assert.deepEqual(
+		calls.map((call) => (call.body.recipients?.[0] ?? call.body).content.push),
+		Array(5).fill(content),
+	);
+});
+
+test("push content pinned.until passes through on a Data-only Notification", async () => {
+	const { client, calls } = clientWithCapture();
+	const content = { data_only: true, pinned: { until: "2026-12-04T18:00:00Z" } };
+
+	await client.push.send({ to: { external_user_ids: ["user_a"] }, data: { k: "v" }, content });
+
+	assert.deepEqual(calls[0].body.content.push, content);
+});
