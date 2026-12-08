@@ -257,7 +257,7 @@ Optional `PushContent` fields for one-shot Notifications. They work with Single 
 
 | Field | Shape | Android | iOS |
 |-------|-------|---------|-----|
-| `content.countdown` | `{ ends_at: string }` | Live countdown to `ends_at`; the Notification is removed at zero. | Ordinary notification. |
+| `content.countdown` | `{ ends_at: string }` | Live countdown to `ends_at`; the Notification is removed at zero. | Live Activity with a ticking countdown on iOS 17.2+ when the app has the ComRaid widget; otherwise an ordinary notification. |
 | `content.pinned` | `{ until?: string }` | Best effort: asks that it not be dismissed. Android 14+ still lets users swipe it away in most cases. It is not re-posted. | Ignored. |
 
 - Times are RFC3339, after send time (`send_at` when scheduled, else now) and at most 24 hours after it.
@@ -269,7 +269,7 @@ Optional `PushContent` fields for one-shot Notifications. They work with Single 
 - Sending a Draft whose times are no longer valid fails with a validation error.
 - For Data-only Notifications, they take effect when the app calls `presentNotification`.
 - Not for In-app messages. A Notification cannot be updated after it is sent.
-- Older mobile SDKs show an ordinary notification.
+- Older mobile SDKs show an ordinary notification. On iOS a device gets one notification: the Live Activity when it can start one, else the ordinary alert.
 
 #### `comraid.push.broadcast(input)` → OpenAPI `createMessage` (Broadcast)
 
