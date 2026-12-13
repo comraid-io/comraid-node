@@ -55,7 +55,8 @@ export interface PushAction {
 
 /**
  * Countdown Notification: Android shows a live countdown to `ends_at` and removes
- * the Notification at zero. iOS shows an ordinary notification.
+ * the Notification at zero. iOS shows it as a Live Activity (iOS 17.2+, when the app has
+ * the ComRaid widget) and as an ordinary notification otherwise.
  */
 export interface PushCountdown {
   /** RFC3339. After send time (`send_at`, else now), at most 24h after it. */
@@ -99,7 +100,8 @@ export interface PushContent {
   platforms?: Array<"android" | "ios">;
   actions?: PushAction[];
   /**
-   * Countdown Notification (Android only). Rejected with `send_at_local`.
+   * Countdown Notification (Android; iOS as a Live Activity when the app supports it).
+   * Rejected with `send_at_local`.
    * Effective `ttl` is capped at the time from send to `ends_at`.
    */
   countdown?: PushCountdown;
