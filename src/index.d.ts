@@ -711,8 +711,16 @@ export function createToken(
   options: CreateIdentityTokenOptions,
 ): string;
 
+/** @deprecated Use {@link createToken}. Kept because 0.1.0 exported it at runtime. */
+export function createJwt(
+  externalUserId: string,
+  options: CreateIdentityTokenOptions,
+): string;
+
 export interface IdentityApi {
   createToken(externalUserId: string, options: CreateIdentityTokenOptions): string;
+  /** @deprecated Use `createToken`. */
+  createJwt(externalUserId: string, options: CreateIdentityTokenOptions): string;
 }
 
 export const identity: IdentityApi;
