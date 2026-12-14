@@ -47,7 +47,7 @@ function resolveExpiresIn(expiresIn) {
  * }} options
  * @returns {string} compact JWT
  */
-export function createJwt(externalUserId, options = {}) {
+export function createToken(externalUserId, options = {}) {
 	const sub = requireNonEmptyString(externalUserId, "externalUserId");
 	const projectId = requireNonEmptyString(options.projectId, "projectId");
 	const kid = requireNonEmptyString(options.kid, "kid");
@@ -82,6 +82,13 @@ export function createJwt(externalUserId, options = {}) {
 	return `${signingInput}.${base64url(signature)}`;
 }
 
+/**
+ * Alias of {@link createToken}. 0.1.0 shipped the function under this name while its types
+ * and docs called it `createToken`, so both names stay available.
+ */
+export const createJwt = createToken;
+
 export const identity = {
+	createToken,
 	createJwt,
 };
