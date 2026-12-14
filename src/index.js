@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createAttributesApi } from "./attributes.js";
 import { createCampaignsApi } from "./campaigns.js";
 import { createContactsApi } from "./contacts.js";
-import { createJwt, identity } from "./identity.js";
+import { createJwt, createToken, identity } from "./identity.js";
 import { createPushApi } from "./push.js";
 import { createSegmentsApi } from "./segments.js";
 import { FetchTransport } from "./transport.js";
@@ -12,7 +12,7 @@ export {
 	ComRaidTimeoutError,
 } from "./errors.js";
 export { FetchTransport } from "./transport.js";
-export { createJwt, identity };
+export { createJwt, createToken, identity };
 
 export class ComRaid {
 	static identity = identity;
