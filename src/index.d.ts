@@ -61,6 +61,12 @@ export interface PushAction {
 export interface PushCountdown {
   /** RFC3339. After send time (`send_at`, else now), at most 24h after it. */
   ends_at: string;
+  /**
+   * Where the timer is drawn. `top` (default) ticks in the notification header and the
+   * Notification goes at zero. `right_side` puts the timer to the right of the title and body and
+   * leaves it at 00:00 until the person dismisses it.
+   */
+  style?: "top" | "right_side";
 }
 
 /**
@@ -107,6 +113,12 @@ export interface PushContent {
   countdown?: PushCountdown;
   /** Pinned Notification (Android only, best effort). */
   pinned?: PushPinned;
+  /**
+   * Who shows the notification on Android. `sdk` (default): the ComRaid SDK draws it. `system`:
+   * Google shows it, even when the app is not running; the SDK cannot report it delivered until it
+   * is tapped. `system` cannot be combined with `actions`, `countdown`, `pinned` or `data_only`.
+   */
+  android_display?: "sdk" | "system";
 }
 
 /** OpenAPI `SegmentRules`. */
