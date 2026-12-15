@@ -116,7 +116,8 @@ export interface PushContent {
   /**
    * Who shows the notification on Android. `sdk` (default): the ComRaid SDK draws it. `system`:
    * Google shows it, even when the app is not running; the SDK cannot report it delivered until it
-   * is tapped. `system` cannot be combined with `actions`, `countdown`, `pinned` or `data_only`.
+   * is tapped. `system` cannot be combined with `actions`, `pinned` or `data_only`. A `countdown`
+   * becomes text: the body starts with when it ends ("Ends at 7:00 PM").
    */
   android_display?: "sdk" | "system";
 }
