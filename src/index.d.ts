@@ -114,10 +114,12 @@ export interface PushContent {
   /** Pinned Notification (Android only, best effort). */
   pinned?: PushPinned;
   /**
-   * Who shows the notification on Android. `sdk` (default): the ComRaid SDK draws it. `system`:
-   * Google shows it, even when the app is not running; the SDK cannot report it delivered until it
-   * is tapped. `system` cannot be combined with `actions`, `pinned` or `data_only`. A `countdown`
-   * becomes text: the body starts with when it ends ("Ends at 7:00 PM").
+   * Who shows the notification on Android. `sdk` (default): the ComRaid SDK draws it. `system`
+   * (advanced): Google draws a plain title and body card while the app is in the background; when
+   * Android counts the app as active the SDK draws it normally. It does NOT reach a force-stopped
+   * app. The SDK cannot report it delivered until it is tapped. `system` cannot be combined with
+   * `actions`, `pinned` or `data_only` (422). A `countdown` becomes text: the body starts with
+   * when it ends ("Ends at 7:00 PM").
    */
   android_display?: "sdk" | "system";
 }
