@@ -13,7 +13,7 @@ pnpm add @comraid/node
 # or: npm install @comraid/node
 ```
 
-Requires Node.js 20+.
+Requires Node.js 20.19+ or 22.12+.
 
 ## Getting started
 

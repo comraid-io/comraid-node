@@ -56,7 +56,7 @@ test("User-Agent version matches package.json (build-time VERSION)", async () =>
 
 test("package can be loaded via CommonJS require", () => {
 	const require = createRequire(import.meta.url);
-	const mod = require(root);
+	const mod = require(readPackage().name);
 	assert.equal(typeof mod.ComRaid, "function");
 	assert.equal(typeof mod.FetchTransport, "function");
 	assert.equal(typeof mod.identity?.createToken, "function");
