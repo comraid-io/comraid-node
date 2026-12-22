@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FetchTransport } from "../src/index.js";
 
@@ -51,4 +52,12 @@ test("User-Agent version matches package.json (build-time VERSION)", async () =>
 	});
 	await transport.request({ path: "/health" });
 	assert.equal(captured.headers.get("user-agent"), `@comraid/node/${pkg.version}`);
+});
+
+test("package can be loaded via CommonJS require", () => {
+	const require = createRequire(import.meta.url);
+	const mod = require(readPackage().name);
+	assert.equal(typeof mod.ComRaid, "function");
+	assert.equal(typeof mod.FetchTransport, "function");
+	assert.equal(typeof mod.identity?.createToken, "function");
 });
