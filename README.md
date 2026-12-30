@@ -542,6 +542,21 @@ await comraid.contacts.endpoints.register({
 
 **Returns:** `Promise<EndpointDeactivated>` (`{ status: "deactivated" }`).
 
+#### `comraid.contacts.endpoints.deactivateAll(externalUserId, options?)` → OpenAPI `deactivateContactEndpoints`
+
+Makes every Active Endpoint of a Contact Inactive, for offboarding or a revoked session. Safe to repeat.
+
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `externalUserId` | `string` | yes | External user ID. An unknown one rejects with a 404. |
+| `options.signal` | `AbortSignal` | no | Cancellation. |
+
+**Returns:** `Promise<ContactEndpointsDeactivated>` (`{ external_user_id, deactivated }`).
+
+```js
+const { deactivated } = await comraid.contacts.endpoints.deactivateAll("user_a");
+```
+
 #### `comraid.attributes.upsert(externalUserId, input)` → OpenAPI `upsertContactAttributes`
 
 | Param | Type | Required | Description |
@@ -552,6 +567,31 @@ await comraid.contacts.endpoints.register({
 | `input.signal` | `AbortSignal` | no | Cancellation. |
 
 **Returns:** `Promise<ContactResponse>`
+
+#### `comraid.attributes.bulkUpsert(input)` → OpenAPI `bulkUpsertContactAttributes`
+
+Writes Attributes for up to 1,000 Contacts in one request, creating Contacts that do not exist yet. Items are applied in order. Split larger lists into several calls.
+
+| Param | Type | Required | Description |
+|-------|------|----------|-------------|
+| `input.contacts` | `BulkAttributesItem[]` | yes | 1 to 1,000 `{ external_user_id, attributes }` items. A `null` value removes that Attribute. |
+| `input.idempotencyKey` | `string` | no | Lets the client retry by itself after a network error or 5xx. Repeating a batch is safe. |
+| `input.signal` | `AbortSignal` | no | Cancellation. |
+
+**Returns:** `Promise<BulkAttributesResponse>` (`{ updated_count, failed_count, errors }`). It resolves even when some items fail, so check `errors`.
+
+```js
+const { errors } = await comraid.attributes.bulkUpsert({
+  contacts: [
+    { external_user_id: "user_a", attributes: { plan: "pro" } },
+    { external_user_id: "user_b", attributes: { plan: "free", trial: null } },
+  ],
+  idempotencyKey: comraid.createIdempotencyKey(),
+});
+for (const error of errors) {
+  console.error(error.external_user_id, error.code, error.message);
+}
+```
 
 ### Segments
 
@@ -667,4 +707,4 @@ These public OpenAPI `operationId`s have **no** dedicated helper. Call them with
 | Mobile | `mobileSubscriptionOptIn` | `POST /mobile/subscriptions/{id}/opt-in` |
 | Mobile | `mobileSubscriptionUpsertAttributes` | `PUT /mobile/subscriptions/{id}/attributes` |
 
-Wrapped elsewhere in this package: `createContact`, `upsertContact`, `upsertContactAttributes`, `listContactPreferences` / `upsertContactPreferences` (via `contacts.getPreferences` / `setPreferences`), `putContactChannelOptOut` (via `contacts.optOut` / `optIn`), `createMessage` (via `push.send` / `push.broadcast` / `push.drafts.create`), `listMessages` / `updateDraft` / `sendDraft` / `archiveDraft` (via `push.drafts.*`), `getMessage` / `cancelMessage` (via `push.get` / `push.cancel`), `createCampaign` (via `push.multiSend`), `getCampaign` / `cancelCampaign` (via `campaigns.get` / `cancel`), `uploadMedia` (via `push.uploadMedia`), `previewTargeting` (via `push.previewAudience`), and all six Segment operations.
+Wrapped elsewhere in this package: `createContact`, `upsertContact`, `upsertContactAttributes`, `bulkUpsertContactAttributes` (via `attributes.bulkUpsert`), `deactivateContactEndpoints` (via `contacts.endpoints.deactivateAll`), `listContactPreferences` / `upsertContactPreferences` (via `contacts.getPreferences` / `setPreferences`), `putContactChannelOptOut` (via `contacts.optOut` / `optIn`), `createMessage` (via `push.send` / `push.broadcast` / `push.drafts.create`), `listMessages` / `updateDraft` / `sendDraft` / `archiveDraft` (via `push.drafts.*`), `getMessage` / `cancelMessage` (via `push.get` / `push.cancel`), `createCampaign` (via `push.multiSend`), `getCampaign` / `cancelCampaign` (via `campaigns.get` / `cancel`), `uploadMedia` (via `push.uploadMedia`), `previewTargeting` (via `push.previewAudience`), and all six Segment operations.
