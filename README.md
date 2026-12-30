@@ -13,7 +13,14 @@ pnpm add @comraid/node
 # or: npm install @comraid/node
 ```
 
-Requires Node.js 20.19+ or 22.12+.
+Requires Node.js 20+. The package ships ESM and CommonJS builds, each with its own types, so both of these work:
+
+```js
+import { ComRaid } from "@comraid/node"; // ESM
+const { ComRaid } = require("@comraid/node"); // CommonJS
+```
+
+If one process loads both builds, each has its own classes. Check `error.name` or `error.code` there instead of `instanceof ComRaidError`.
 
 ## Getting started
 

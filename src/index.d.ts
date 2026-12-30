@@ -561,6 +561,17 @@ export interface MessageDeliveryList {
   next_cursor?: string;
 }
 
+/** Query options for `push.listDeliveries` → OpenAPI `listMessageDeliveries`. */
+export interface ListMessageDeliveriesOptions extends RequestSignalOptions {
+  /** Page size (1–100, default 50). */
+  limit?: number;
+  /** Opaque cursor from a previous `next_cursor`. */
+  cursor?: string;
+  /** Delivery status filter. */
+  status?: string;
+  platform?: "android" | "ios";
+}
+
 export interface DeliveryInspection {
   delivery_id: string;
   channel?: string;

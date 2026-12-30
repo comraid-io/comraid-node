@@ -1,0 +1,3 @@
+allowBuilds:
+  # The install script is only an optimisation; the build works without it.
+  esbuild: false
