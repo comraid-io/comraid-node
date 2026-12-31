@@ -292,6 +292,32 @@ test("attributes.upsert forwards null to remove an Attribute", async () => {
 	});
 });
 
+test("attributes.bulkUpsert posts contacts and forwards options", async () => {
+	const { client, calls } = clientWithCapture();
+	const contacts = [
+		{ external_user_id: "user_a", attributes: { plan: "pro" } },
+		{ external_user_id: "user_b", attributes: { plan: null } },
+	];
+	const signal = AbortSignal.timeout(5_000);
+	await client.attributes.bulkUpsert({ contacts, idempotencyKey: "sync-1", signal });
+
+	assert.deepEqual(calls, [
+		{ method: "POST", path: "/contacts/attributes/bulk", body: { contacts }, idempotencyKey: "sync-1", signal },
+	]);
+});
+
+test("attributes.bulkUpsert accepts 1 to 1,000 contacts", async () => {
+	const { client, calls } = clientWithCapture();
+	const items = (n) => Array.from({ length: n }, (_, i) => ({ external_user_id: `u${i}`, attributes: {} }));
+	for (const input of [undefined, {}, { contacts: "user_a" }, { contacts: [] }]) {
+		assert.throws(() => client.attributes.bulkUpsert(input), /attributes\.bulkUpsert requires a non-empty contacts array/);
+	}
+	assert.throws(() => client.attributes.bulkUpsert({ contacts: items(1001) }), /at most 1000 contacts/);
+	assert.equal(calls.length, 0);
+	await client.attributes.bulkUpsert({ contacts: items(1000) });
+	assert.equal(calls.length, 1);
+});
+
 test("attributes.upsert requires external_user_id and attributes object", () => {
 	const { client, calls } = clientWithCapture();
 	assert.throws(() => client.attributes.upsert("", { attributes: {} }), /attributes\.upsert requires external_user_id/);
@@ -434,6 +460,18 @@ test("contacts.endpoints.deactivate deletes by endpoint id", async () => {
 	assert.ok(calls[0].signal instanceof AbortSignal);
 });
 
+test("contacts.endpoints.deactivateAll deletes a Contact's Endpoints", async () => {
+	const { client, calls } = clientWithCapture();
+	await client.contacts.endpoints.deactivateAll("user/with spaces", { signal: AbortSignal.timeout(5_000) });
+
+	assert.deepEqual(calls[0], {
+		method: "DELETE",
+		path: "/contacts/user%2Fwith%20spaces/endpoints",
+		signal: calls[0].signal,
+	});
+	assert.ok(calls[0].signal instanceof AbortSignal);
+});
+
 test("contacts.endpoints.list gets endpoints for an External user ID", async () => {
 	const { client, calls } = clientWithCapture();
 	await client.contacts.endpoints.list("user_a");
@@ -459,6 +497,10 @@ test("contacts.endpoints methods require ids and EndpointCreate fields", () => {
 		/contacts\.endpoints\.register requires platform/,
 	);
 	assert.throws(() => client.contacts.endpoints.deactivate(""), /contacts\.endpoints\.deactivate requires an endpoint id/);
+	assert.throws(
+		() => client.contacts.endpoints.deactivateAll(""),
+		/contacts\.endpoints\.deactivateAll requires external_user_id/,
+	);
 	assert.throws(() => client.contacts.endpoints.list(""), /contacts\.endpoints\.list requires external_user_id/);
 	assert.equal(calls.length, 0);
 });

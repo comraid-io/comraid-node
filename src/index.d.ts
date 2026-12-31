@@ -375,6 +375,36 @@ export interface EndpointDeactivated {
   status: "deactivated";
 }
 
+/** OpenAPI `ContactEndpointsDeactivated`. */
+export interface ContactEndpointsDeactivated {
+  external_user_id: string;
+  /** Endpoints this call made Inactive. A repeat call returns 0. */
+  deactivated: number;
+}
+
+/** OpenAPI `BulkAttributesItem`. A `null` Attribute value removes that Attribute. */
+export interface BulkAttributesItem {
+  external_user_id: string;
+  attributes: Record<string, unknown>;
+}
+
+/** OpenAPI `BulkAttributesError`. One failed item. */
+export interface BulkAttributesError {
+  /** Position of the item in `contacts`, from 0. */
+  index: number;
+  external_user_id: string;
+  /** Only `internal_error` items are worth retrying unchanged. */
+  code: "invalid_request" | "attribute_invalid" | "internal_error";
+  message: string;
+}
+
+/** OpenAPI `BulkAttributesResponse`. */
+export interface BulkAttributesResponse {
+  updated_count: number;
+  failed_count: number;
+  errors: BulkAttributesError[];
+}
+
 /** OpenAPI `SegmentCreate`. */
 export interface SegmentCreate {
   name: string;
@@ -639,6 +669,8 @@ export interface ContactsEndpointsApi {
   register(input: EndpointRegisterInput): Promise<EndpointRegistered>;
   /** `DELETE /endpoints/{endpoint_id}` → OpenAPI `deactivateEndpoint`. */
   deactivate(endpointId: string, options?: RequestSignalOptions): Promise<EndpointDeactivated>;
+  /** `DELETE /contacts/{external_user_id}/endpoints` → OpenAPI `deactivateContactEndpoints`. */
+  deactivateAll(externalUserId: string, options?: RequestSignalOptions): Promise<ContactEndpointsDeactivated>;
   /** `GET /contacts/{external_user_id}/endpoints` → OpenAPI `listContactEndpoints`. */
   list(externalUserId: string, options?: RequestSignalOptions): Promise<EndpointListResponse>;
 }
@@ -671,9 +703,22 @@ export interface AttributesUpsertInput {
   signal?: AbortSignal;
 }
 
+export interface AttributesBulkUpsertInput {
+  /** 1 to 1,000 items, applied in order. */
+  contacts: BulkAttributesItem[];
+  /** Lets the client retry the request by itself after a network error or 5xx. */
+  idempotencyKey?: string;
+  signal?: AbortSignal;
+}
+
 export interface AttributesApi {
   /** `PUT /contacts/{external_user_id}/attributes` → OpenAPI `upsertContactAttributes`. */
   upsert(externalUserId: string, input: AttributesUpsertInput): Promise<ContactResponse>;
+  /**
+   * `POST /contacts/attributes/bulk` → OpenAPI `bulkUpsertContactAttributes`.
+   * Resolves even when some items fail: check `failed_count` and `errors`.
+   */
+  bulkUpsert(input: AttributesBulkUpsertInput): Promise<BulkAttributesResponse>;
 }
 
 export type SegmentCreateInput = SegmentCreate & {

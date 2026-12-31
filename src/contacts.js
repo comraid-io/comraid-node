@@ -28,6 +28,16 @@ function createContactsEndpointsApi(client) {
 				}),
 			);
 		},
+		deactivateAll(externalUserId, options = {}) {
+			const id = requireNonEmptyString(externalUserId, "contacts.endpoints.deactivateAll requires external_user_id");
+			return client.request(
+				requestOptions({
+					method: "DELETE",
+					path: `/contacts/${encodePathSegment(id)}/endpoints`,
+					signal: options.signal,
+				}),
+			);
+		},
 		list(externalUserId, options = {}) {
 			const id = requireNonEmptyString(externalUserId, "contacts.endpoints.list requires external_user_id");
 			return client.request(

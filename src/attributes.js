@@ -1,7 +1,10 @@
 import { encodePathSegment, requestOptions, requireNonEmptyString } from "./request-options.js";
 
+const MAX_BULK_CONTACTS = 1000;
+
 /**
- * Contact attribute methods — OpenAPI `PUT /contacts/{external_user_id}/attributes`.
+ * Contact attribute methods — OpenAPI `PUT /contacts/{external_user_id}/attributes`
+ * and `POST /contacts/attributes/bulk`.
  * A `null` attribute value removes that Attribute on the server.
  */
 export function createAttributesApi(client) {
@@ -17,6 +20,24 @@ export function createAttributesApi(client) {
 					method: "PUT",
 					path: `/contacts/${encodePathSegment(id)}/attributes`,
 					body: { attributes },
+					idempotencyKey,
+					signal,
+				}),
+			);
+		},
+		bulkUpsert(input) {
+			const { contacts, idempotencyKey, signal } = input ?? {};
+			if (!Array.isArray(contacts) || contacts.length === 0) {
+				throw new TypeError("attributes.bulkUpsert requires a non-empty contacts array");
+			}
+			if (contacts.length > MAX_BULK_CONTACTS) {
+				throw new TypeError(`attributes.bulkUpsert accepts at most ${MAX_BULK_CONTACTS} contacts per call`);
+			}
+			return client.request(
+				requestOptions({
+					method: "POST",
+					path: "/contacts/attributes/bulk",
+					body: { contacts },
 					idempotencyKey,
 					signal,
 				}),
