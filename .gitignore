@@ -2,6 +2,9 @@
 node_modules/
 .pnpm-store/
 
+# Build output
+dist/
+
 # Lockfiles from other package managers
 package-lock.json
 yarn.lock

@@ -54,10 +54,16 @@ test("User-Agent version matches package.json (build-time VERSION)", async () =>
 	assert.equal(captured.headers.get("user-agent"), `@comraid/node/${pkg.version}`);
 });
 
-test("package can be loaded via CommonJS require", () => {
+test("import and require resolve to separate builds with the same exports", async () => {
+	const { name } = readPackage();
 	const require = createRequire(import.meta.url);
-	const mod = require(readPackage().name);
-	assert.equal(typeof mod.ComRaid, "function");
-	assert.equal(typeof mod.FetchTransport, "function");
-	assert.equal(typeof mod.identity?.createToken, "function");
+	assert.equal(require.resolve(name), path.join(root, "dist/index.cjs"));
+	assert.equal(import.meta.resolve(name), pathToFileURL(path.join(root, "dist/index.js")).href);
+
+	const cjs = require(name);
+	const esm = await import(name);
+	const source = await import("../src/index.js");
+	assert.deepEqual(Object.keys(cjs).sort(), Object.keys(source).sort());
+	assert.deepEqual(Object.keys(esm).sort(), Object.keys(source).sort());
+	assert.equal(typeof cjs.identity.createToken, "function");
 });

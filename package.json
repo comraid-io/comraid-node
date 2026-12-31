@@ -3,26 +3,34 @@
   "version": "0.1.3",
   "description": "Official Node.js client foundation for the ComRaid API",
   "type": "module",
-  "main": "./src/index.js",
-  "types": "./src/index.d.ts",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.cts",
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
-      "default": "./src/index.js"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
-    "src",
+    "dist",
     "README.md",
     "LICENSE"
   ],
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=20"
   },
   "scripts": {
-    "build": "node scripts/write-version.mjs",
+    "build": "node scripts/build.mjs",
     "prepack": "pnpm run build",
+    "pretest": "pnpm run build",
     "test": "node --test",
+    "smoke": "node scripts/smoke.mjs",
     "check": "pnpm run build && node --check src/index.js && node --check src/transport.js && node --check src/version.js && node --check src/errors.js && node --check src/push.js && node --check src/media.js && node --check src/campaigns.js && node --check src/contacts.js && node --check src/attributes.js && node --check src/segments.js && node --check src/request-options.js && node --check src/identity.js && pnpm test",
     "pack:check": "pnpm pack --dry-run",
     "publint": "publint",
@@ -49,6 +57,7 @@
   },
   "sideEffects": false,
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "publint": "^0.3.16"
   },
   "packageManager": "pnpm@12.14.0"
